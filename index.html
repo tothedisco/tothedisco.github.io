@@ -9,13 +9,21 @@
     <title>이진근 ♥ 최윤아 결혼식에 초대합니다</title>
     <meta
       name="description"
-      content="2027년 3월 20일 토요일 오후 5시 20분 · 신림 그레이스파티"
+      content="2027년 3월 20일 토요일 오후 5시 20분 · 신림 그레이스파티 7F 단독홀"
     />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://tothedisco.github.io/" />
     <meta property="og:title" content="이진근 ♥ 최윤아 결혼식에 초대합니다" />
     <meta
       property="og:description"
-      content="2027. 03. 20 (토) 오후 5시 20분 · 신림 그레이스파티"
+      content="2027. 03. 20 (토) 오후 5시 20분 · 신림 그레이스파티 7F 단독홀"
     />
+    <meta
+      property="og:image"
+      content="https://tothedisco.github.io/images/og-image.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -26,6 +34,9 @@
   </head>
   <body>
     <div class="phone-frame">
+      <!-- 봄 꽃잎 애니메이션 캔버스 -->
+      <canvas id="petalCanvas" class="petal-canvas" aria-hidden="true"></canvas>
+
       <!-- 상단 BGM 토글 -->
       <button
         id="bgmBtn"
@@ -38,8 +49,8 @@
       </button>
 
       <!-- 1. 히어로 커버 -->
-      <header class="hero section fade-in">
-        <p class="eng-sub">THE WEDDING INVITATION</p>
+      <header class="hero section fade-in visible">
+        <p class="eng-sub">SPRING WEDDING INVITATION</p>
         <div class="hero-date-top">
           <span>2027</span>
           <span class="dot">·</span>
@@ -48,58 +59,15 @@
           <span>20</span>
         </div>
 
-        <div class="hero-visual">
+        <div class="hero-photo-wrap">
           <div class="arch-frame">
-            <!-- 일러스트 커버 (실제 사진으로 교체 가능) -->
-            <svg
-              class="botanical-svg"
-              viewBox="0 0 320 400"
-              xmlns="http://www.w3.org/2000/svg"
-              role="img"
-              aria-label="웨딩 일러스트 커버"
-            >
-              <defs>
-                <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#f3ece2" />
-                  <stop offset="100%" stop-color="#e5dacb" />
-                </linearGradient>
-              </defs>
-              <rect width="320" height="400" fill="url(#skyGrad)" />
-              <circle cx="160" cy="140" r="68" fill="#faf6ef" opacity="0.7" />
-              <!-- 보태니컬 라인 아트 -->
-              <path
-                d="M160 350 C160 270, 155 210, 160 120"
-                stroke="#7c8471"
-                stroke-width="1.6"
-                fill="none"
-              />
-              <path
-                d="M160 280 C130 265, 110 245, 96 225 C122 232, 144 250, 160 272"
-                fill="#9aa38e"
-                opacity="0.55"
-              />
-              <path
-                d="M160 250 C192 235, 214 215, 226 195 C200 202, 178 220, 160 242"
-                fill="#9aa38e"
-                opacity="0.55"
-              />
-              <path
-                d="M160 210 C134 195, 118 178, 108 158 C130 166, 148 184, 160 202"
-                fill="#b4bda8"
-                opacity="0.6"
-              />
-              <path
-                d="M160 185 C186 170, 202 154, 212 136 C190 144, 172 162, 160 178"
-                fill="#b4bda8"
-                opacity="0.6"
-              />
-              <circle cx="160" cy="112" r="16" fill="#d8b4a0" opacity="0.85" />
-              <circle cx="147" cy="122" r="11" fill="#e6cab9" opacity="0.85" />
-              <circle cx="173" cy="122" r="11" fill="#e6cab9" opacity="0.85" />
-              <circle cx="160" cy="128" r="9" fill="#f2dfd3" />
-            </svg>
-            <span class="photo-hint">우리의 가장 빛나는 순간</span>
+            <img
+              src="images/cover.jpg"
+              alt="이진근과 최윤아의 웨딩 메인 사진"
+              class="hero-photo"
+            />
           </div>
+          <span class="floral-badge">Blooming March</span>
         </div>
 
         <h1 class="couple-names">
@@ -109,7 +77,7 @@
         </h1>
         <p class="hero-meta">
           2027년 3월 20일 토요일 오후 5시 20분<br />
-          신림 그레이스파티 7F 단독홀
+          <strong>신림 그레이스파티 7F 단독홀</strong>
         </p>
       </header>
 
@@ -117,9 +85,13 @@
       <section class="section greeting fade-in">
         <div class="section-tag">INVITATION</div>
         <h2 class="section-title">소중한 분들을 초대합니다</h2>
+
+        <div class="spring-ornament" aria-hidden="true">✿</div>
+
         <p class="poem">
+          따스한 봄바람이 불어오는 3월,<br />
           서로 다른 계절을 걸어온 두 사람이<br />
-          이제 같은 계절을 함께 걸어가려 합니다.<br /><br />
+          이제 같은 봄날을 함께 걸어가려 합니다.<br /><br />
           늘 곁에서 아껴주신 따뜻한 마음 잊지 않고<br />
           서로를 존중하며 예쁘게 살겠습니다.<br /><br />
           바쁘시더라도 귀한 걸음 하시어<br />
@@ -166,57 +138,37 @@
       <!-- 4. 갤러리 -->
       <section class="section gallery-section fade-in">
         <div class="section-tag">GALLERY</div>
-        <h2 class="section-title">우리의 기록</h2>
+        <h2 class="section-title">우리의 봄날</h2>
         <p class="sub-desc">사진을 누르면 크게 볼 수 있습니다</p>
 
-        <div class="gallery-grid" id="galleryGrid">
+        <div class="gallery-showcase" id="galleryGrid">
           <button
-            class="gallery-item g1"
+            class="gallery-card"
             type="button"
-            data-caption="봄날의 첫 산책 · 2025.04"
+            data-index="0"
+            data-src="images/cover.jpg"
+            data-caption="우리의 가장 빛나는 순간 · 2027.03"
           >
-            <span>01</span>
-            <small>Spring Walk</small>
+            <img
+              src="images/cover.jpg"
+              alt="이진근 최윤아 웨딩 화보 1"
+              loading="lazy"
+            />
+            <span class="gallery-label">01 · Garden Arch</span>
           </button>
           <button
-            class="gallery-item g2"
+            class="gallery-card"
             type="button"
-            data-caption="함께한 바다 · 2025.08"
+            data-index="1"
+            data-src="images/photo2.jpg"
+            data-caption="함께 걷는 첫걸음 · 2027.03"
           >
-            <span>02</span>
-            <small>Summer Sea</small>
-          </button>
-          <button
-            class="gallery-item g3"
-            type="button"
-            data-caption="가을의 약속 · 2025.10"
-          >
-            <span>03</span>
-            <small>Autumn Promise</small>
-          </button>
-          <button
-            class="gallery-item g4"
-            type="button"
-            data-caption="첫눈 오던 날 · 2026.01"
-          >
-            <span>04</span>
-            <small>First Snow</small>
-          </button>
-          <button
-            class="gallery-item g5"
-            type="button"
-            data-caption="스튜디오 촬영 · 2026.11"
-          >
-            <span>05</span>
-            <small>Studio</small>
-          </button>
-          <button
-            class="gallery-item g6"
-            type="button"
-            data-caption="우리의 오늘 · 2027.03"
-          >
-            <span>06</span>
-            <small>Forever</small>
+            <img
+              src="images/photo2.jpg"
+              alt="이진근 최윤아 웨딩 화보 2"
+              loading="lazy"
+            />
+            <span class="gallery-label">02 · Hand in Hand</span>
           </button>
         </div>
       </section>
@@ -239,70 +191,283 @@
           </button>
         </div>
 
-        <!-- 약도 일러스트 -->
+        <!-- 가독성 높은 신림 그레이스파티 약도 -->
         <div class="map-box">
           <svg
-            viewBox="0 0 360 190"
+            viewBox="0 0 380 240"
             xmlns="http://www.w3.org/2000/svg"
             role="img"
-            aria-label="예식장 약도"
+            aria-label="신림 그레이스파티 오시는 길 약도"
           >
-            <rect width="360" height="190" fill="#f2ede4" rx="12" />
+            <!-- 배경 -->
+            <rect width="380" height="240" fill="#f7f9f4" rx="14" />
+
+            <!-- 도림천 / 공원 느낌 톤 -->
+            <path
+              d="M0 198 Q 140 184, 240 202 T 380 190 L 380 240 L 0 240 Z"
+              fill="#ebf1e5"
+            />
+
+            <!-- 도로망: 남부순환로 (가로 주간선) -->
+            <rect x="0" y="106" width="380" height="26" fill="#ffffff" />
             <line
               x1="0"
-              y1="95"
-              x2="360"
-              y2="95"
-              stroke="#dfd6c7"
-              stroke-width="10"
+              y1="106"
+              x2="380"
+              y2="106"
+              stroke="#dde3d6"
+              stroke-width="1.5"
             />
             <line
-              x1="180"
+              x1="0"
+              y1="132"
+              x2="380"
+              y2="132"
+              stroke="#dde3d6"
+              stroke-width="1.5"
+            />
+            <!-- 도로 중앙선 -->
+            <line
+              x1="12"
+              y1="119"
+              x2="368"
+              y2="119"
+              stroke="#e5eadf"
+              stroke-width="1.2"
+              stroke-dasharray="6 5"
+            />
+
+            <!-- 세로 도로: 신림로 (오른쪽 신림역 방향) -->
+            <rect x="304" y="0" width="20" height="240" fill="#ffffff" />
+            <line
+              x1="304"
               y1="0"
-              x2="180"
-              y2="190"
-              stroke="#dfd6c7"
-              stroke-width="10"
+              x2="304"
+              y2="240"
+              stroke="#dde3d6"
+              stroke-width="1.5"
             />
             <line
-              x1="65"
+              x1="324"
               y1="0"
-              x2="65"
-              y2="190"
-              stroke="#e8e1d5"
-              stroke-width="6"
+              x2="324"
+              y2="240"
+              stroke="#dde3d6"
+              stroke-width="1.5"
             />
-            <rect x="38" y="80" width="54" height="28" rx="6" fill="#7c8471" />
-            <text x="65" y="98" text-anchor="middle" font-size="10" fill="#fff">
-              신대방역
-            </text>
-            <rect
-              x="242"
-              y="138"
-              width="54"
-              height="26"
-              rx="6"
-              fill="#7c8471"
+
+            <!-- 세로 도로: 난곡로 / 시흥대로 방면 (왼쪽) -->
+            <rect x="64" y="0" width="16" height="240" fill="#ffffff" />
+            <line
+              x1="64"
+              y1="0"
+              x2="64"
+              y2="240"
+              stroke="#dde3d6"
+              stroke-width="1.2"
             />
+            <line
+              x1="80"
+              y1="0"
+              x2="80"
+              y2="240"
+              stroke="#dde3d6"
+              stroke-width="1.2"
+            />
+
+            <!-- 도로명 라벨 -->
+            <rect x="148" y="110" width="88" height="18" rx="9" fill="#eef2e9" />
             <text
-              x="269"
-              y="155"
+              x="192"
+              y="122.5"
               text-anchor="middle"
               font-size="10"
+              font-weight="600"
+              fill="#5a6554"
+            >
+              남부순환로
+            </text>
+
+            <!-- 신림역 -> 그레이스파티 셔틀버스 동선 -->
+            <path
+              d="M 294 140 C 266 154, 214 154, 184 134"
+              fill="none"
+              stroke="#d48b84"
+              stroke-width="2.2"
+              stroke-dasharray="5 4"
+            />
+            <polygon points="180,130 189,132 183,139" fill="#d48b84" />
+            <rect
+              x="202"
+              y="148"
+              width="86"
+              height="20"
+              rx="10"
+              fill="#fdf2f0"
+              stroke="#e8c3be"
+              stroke-width="1"
+            />
+            <text
+              x="245"
+              y="161.5"
+              text-anchor="middle"
+              font-size="10"
+              font-weight="600"
+              fill="#b55d55"
+            >
+              셔틀 약 3~4분
+            </text>
+
+            <!-- 2호선 신대방역 (왼쪽) -->
+            <rect
+              x="14"
+              y="56"
+              width="78"
+              height="26"
+              rx="13"
+              fill="#ffffff"
+              stroke="#3cb44a"
+              stroke-width="1.5"
+            />
+            <circle cx="28" cy="69" r="7" fill="#3cb44a" />
+            <text
+              x="28"
+              y="72.5"
+              text-anchor="middle"
+              font-size="9"
+              font-weight="700"
               fill="#fff"
+            >
+              2
+            </text>
+            <text
+              x="59"
+              y="73"
+              text-anchor="middle"
+              font-size="10.5"
+              font-weight="600"
+              fill="#2f332c"
+            >
+              신대방역
+            </text>
+
+            <!-- 구로디지털단지역 방면 안내 -->
+            <text
+              x="14"
+              y="152"
+              font-size="9.5"
+              font-weight="500"
+              fill="#7a8074"
+            >
+              ← 구로디지털단지역 방면
+            </text>
+
+            <!-- 2호선 신림역 (오른쪽) -->
+            <rect
+              x="278"
+              y="96"
+              width="88"
+              height="28"
+              rx="14"
+              fill="#ffffff"
+              stroke="#3cb44a"
+              stroke-width="1.8"
+            />
+            <circle cx="293" cy="110" r="8" fill="#3cb44a" />
+            <text
+              x="293"
+              y="113.5"
+              text-anchor="middle"
+              font-size="9.5"
+              font-weight="700"
+              fill="#fff"
+            >
+              2
+            </text>
+            <text
+              x="332"
+              y="114"
+              text-anchor="middle"
+              font-size="11.5"
+              font-weight="700"
+              fill="#2f332c"
             >
               신림역
             </text>
-            <!-- 핀 -->
-            <circle cx="180" cy="70" r="14" fill="#b87b65" opacity="0.2" />
-            <circle cx="180" cy="70" r="7" fill="#b87b65" />
+
+            <!-- 신림역 5번 출구 셔틀 승차장 배지 -->
+            <rect
+              x="266"
+              y="129"
+              width="102"
+              height="20"
+              rx="6"
+              fill="#5e7756"
+            />
             <text
-              x="180"
-              y="50"
+              x="317"
+              y="142.5"
               text-anchor="middle"
-              font-size="12"
+              font-size="9.5"
               font-weight="600"
-              fill="#3f3a34"
+              fill="#ffffff"
+            >
+              5번 출구 셔틀 탑승
+            </text>
+
+            <!-- 버스 정류장 마커 -->
+            <circle cx="152" cy="100" r="4.5" fill="#5e7756" />
+            <rect
+              x="104"
+              y="18"
+              width="126"
+              height="22"
+              rx="6"
+              fill="#ffffff"
+              stroke="#cdd5c5"
+              stroke-width="1"
+            />
+            <text
+              x="167"
+              y="32.5"
+              text-anchor="middle"
+              font-size="9.5"
+              font-weight="500"
+              fill="#495244"
+            >
+              관악구보훈회관·신림푸르지오
+            </text>
+            <line
+              x1="152"
+              y1="40"
+              x2="152"
+              y2="95"
+              stroke="#b7c2ae"
+              stroke-width="1"
+              stroke-dasharray="2 2"
+            />
+
+            <!-- 신림 그레이스파티 메인 핀 -->
+            <circle cx="172" cy="90" r="18" fill="#d48b84" opacity="0.2" />
+            <circle cx="172" cy="90" r="8" fill="#d48b84" />
+            <circle cx="172" cy="90" r="3" fill="#ffffff" />
+
+            <!-- 웨딩홀 카드 라벨 -->
+            <rect
+              x="108"
+              y="48"
+              width="128"
+              height="28"
+              rx="8"
+              fill="#2f332c"
+            />
+            <text
+              x="172"
+              y="66"
+              text-anchor="middle"
+              font-size="11.5"
+              font-weight="600"
+              fill="#ffffff"
             >
               신림 그레이스파티
             </text>
@@ -328,23 +493,29 @@
         </div>
 
         <div class="transport-info">
-          <div>
-            <strong>셔틀버스 (지하철)</strong>
-            <p>
-              2호선 신림역 5번 출구 앞(약 20m 직진 정류장)에서<br />예식 당일
-              전용 셔틀버스 수시 운행 (약 3~4분 소요)
-            </p>
+          <div class="transport-item">
+            <span class="t-badge">셔틀버스</span>
+            <div>
+              <strong>2호선 신림역 5번 출구 셔틀 운행</strong>
+              <p>
+                5번 출구에서 약 20m 직진 정류장 팻말 앞<br />예식 당일 전용
+                셔틀버스 수시 운행 (약 3~4분 소요)
+              </p>
+            </div>
           </div>
-          <div>
-            <strong>버스</strong>
-            <p>
-              관악구보훈회관·신림푸르지오 정류장 하차 도보 2분<br />(5616,
-              6512, 관악06)
-            </p>
+          <div class="transport-item">
+            <span class="t-badge">버스</span>
+            <div>
+              <strong>관악구보훈회관·신림푸르지오 하차</strong>
+              <p>정류장 하차 후 도보 2분 (5616, 6512, 관악06)</p>
+            </div>
           </div>
-          <div>
-            <strong>주차 안내</strong>
-            <p>자체 주차타워 및 전용 주차장 2시간 무료 주차</p>
+          <div class="transport-item">
+            <span class="t-badge">주차</span>
+            <div>
+              <strong>자체 주차타워 및 전용 주차장</strong>
+              <p>하객 2시간 무료 주차 지원</p>
+            </div>
           </div>
         </div>
       </section>
@@ -412,33 +583,6 @@
         </div>
       </section>
 
-      <!-- 7. 방명록 -->
-      <section class="section guestbook-section fade-in">
-        <div class="section-tag">GUESTBOOK</div>
-        <h2 class="section-title">축하 메시지</h2>
-        <p class="sub-desc">따뜻한 축하의 한마디를 남겨주세요</p>
-
-        <form id="guestForm" class="guest-form">
-          <input
-            id="guestName"
-            type="text"
-            placeholder="성함"
-            maxlength="20"
-            required
-          />
-          <textarea
-            id="guestMsg"
-            rows="3"
-            placeholder="축하 메시지를 남겨주세요"
-            maxlength="200"
-            required
-          ></textarea>
-          <button class="primary-btn" type="submit">축하 메시지 남기기</button>
-        </form>
-
-        <ul id="guestList" class="guest-list"></ul>
-      </section>
-
       <!-- 푸터 -->
       <footer class="footer">
         <button id="shareBtn" class="share-btn" type="button">
@@ -485,7 +629,25 @@
     <!-- 갤러리 라이트박스 모달 -->
     <div id="lightboxModal" class="modal" hidden>
       <div class="modal-card lightbox-card">
-        <div id="lightboxPreview" class="lightbox-preview"></div>
+        <div class="lightbox-stage">
+          <button
+            id="lightboxPrev"
+            class="lightbox-nav prev"
+            type="button"
+            aria-label="이전 사진"
+          >
+            ‹
+          </button>
+          <img id="lightboxImg" class="lightbox-img" src="" alt="" />
+          <button
+            id="lightboxNext"
+            class="lightbox-nav next"
+            type="button"
+            aria-label="다음 사진"
+          >
+            ›
+          </button>
+        </div>
         <p id="lightboxCaption" class="lightbox-caption"></p>
         <button class="modal-close" type="button" data-close="lightboxModal">
           닫기

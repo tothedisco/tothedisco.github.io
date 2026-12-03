@@ -60,7 +60,6 @@ function renderCalendar() {
     grid.appendChild(cell);
   }
 
-  // D-Day 계산
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   const target = new Date(WEDDING_YEAR, WEDDING_MONTH - 1, WEDDING_DAY);
@@ -81,7 +80,7 @@ document.querySelectorAll(".acc-trigger").forEach((trigger) => {
   });
 });
 
-// 5. 모달 (연락처 & 갤러리 라이트박스)
+// 5. 모달 (연락처 & 사진 라이트박스)
 document.getElementById("contactBtn").addEventListener("click", () => {
   document.getElementById("contactModal").hidden = false;
 });
@@ -98,68 +97,107 @@ document.querySelectorAll(".modal").forEach((modal) => {
   });
 });
 
-document.querySelectorAll(".gallery-item").forEach((item) => {
-  item.addEventListener("click", () => {
-    const preview = document.getElementById("lightboxPreview");
-    preview.className = "lightbox-preview " + [...item.classList].find((c) => /^g\d$/.test(c));
-    preview.innerHTML = item.innerHTML;
-    document.getElementById("lightboxCaption").textContent = item.dataset.caption;
-    document.getElementById("lightboxModal").hidden = false;
-  });
+const galleryCards = [...document.querySelectorAll(".gallery-card")];
+let currentPhotoIdx = 0;
+
+function openLightbox(idx) {
+  currentPhotoIdx = (idx + galleryCards.length) % galleryCards.length;
+  const card = galleryCards[currentPhotoIdx];
+  const img = document.getElementById("lightboxImg");
+  img.src = card.dataset.src;
+  img.alt = card.querySelector("img")?.alt || "";
+  document.getElementById("lightboxCaption").textContent = card.dataset.caption;
+  document.getElementById("lightboxModal").hidden = false;
+}
+
+galleryCards.forEach((card, idx) => {
+  card.addEventListener("click", () => openLightbox(idx));
 });
 
-// 6. 방명록 (localStorage 저장)
-const STORAGE_KEY = "wedding_guestbook_v1";
-const defaultMessages = [
-  { name: "지훈", msg: "진근아 윤아야 결혼 진심으로 축하해! 행복하게 잘 살아 :)", date: "2026.12.03" },
-  { name: "수빈", msg: "두 분 너무 잘 어울려요. 3월에 꼭 축하하러 갈게요!", date: "2026.12.03" }
-];
+document.getElementById("lightboxPrev").addEventListener("click", () => {
+  openLightbox(currentPhotoIdx - 1);
+});
 
-function loadGuests() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultMessages;
-  } catch {
-    return defaultMessages;
+document.getElementById("lightboxNext").addEventListener("click", () => {
+  openLightbox(currentPhotoIdx + 1);
+});
+
+let touchStartX = 0;
+const lightboxStage = document.querySelector(".lightbox-stage");
+lightboxStage.addEventListener("touchstart", (e) => {
+  touchStartX = e.changedTouches[0].clientX;
+}, { passive: true });
+lightboxStage.addEventListener("touchend", (e) => {
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(dx) > 40) openLightbox(currentPhotoIdx + (dx < 0 ? 1 : -1));
+});
+
+// 6. 스크롤 페이드인
+const fadeObserver = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("visible");
+        fadeObserver.unobserve(entry.target);
+      }
+    });
+  },
+  { threshold: 0.12 }
+);
+document.querySelectorAll(".fade-in:not(.visible)").forEach((el) => fadeObserver.observe(el));
+
+// 8. 봄 꽃잎 애니메이션
+(function initPetals() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const canvas = document.getElementById("petalCanvas");
+  const ctx = canvas.getContext("2d");
+  let w = 0;
+  let h = 0;
+
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    w = canvas.width = rect.width || Math.min(window.innerWidth, 430);
+    h = canvas.height = window.innerHeight;
   }
-}
+  resize();
+  window.addEventListener("resize", resize);
 
-function renderGuests() {
-  const list = document.getElementById("guestList");
-  list.innerHTML = "";
-  loadGuests().forEach(({ name, msg, date }) => {
-    const li = document.createElement("li");
-    li.className = "guest-item";
-    const head = document.createElement("div");
-    head.className = "guest-item-head";
-    head.textContent = name;
-    const dateSpan = document.createElement("span");
-    dateSpan.textContent = date;
-    head.appendChild(dateSpan);
+  const petals = Array.from({ length: 14 }, () => ({
+    x: Math.random() * w,
+    y: Math.random() * h,
+    r: 4 + Math.random() * 4,
+    vy: 0.45 + Math.random() * 0.6,
+    vx: -0.25 + Math.random() * 0.5,
+    angle: Math.random() * Math.PI * 2,
+    spin: (Math.random() - 0.5) * 0.02,
+    alpha: 0.35 + Math.random() * 0.3
+  }));
 
-    const body = document.createElement("p");
-    body.textContent = msg;
-    li.append(head, body);
-    list.appendChild(li);
-  });
-}
+  function tick() {
+    ctx.clearRect(0, 0, w, h);
+    for (const p of petals) {
+      p.y += p.vy;
+      p.x += p.vx + Math.sin(p.y * 0.015) * 0.25;
+      p.angle += p.spin;
+      if (p.y > h + 12) {
+        p.y = -12;
+        p.x = Math.random() * w;
+      }
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+      ctx.fillStyle = `rgba(235, 182, 180, ${p.alpha})`;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.r, p.r * 0.58, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
 
-document.getElementById("guestForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const name = document.getElementById("guestName").value.trim();
-  const msg = document.getElementById("guestMsg").value.trim();
-  if (!name || !msg) return;
-
-  const now = new Date();
-  const date = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, "0")}.${String(now.getDate()).padStart(2, "0")}`;
-  const items = [{ name, msg, date }, ...loadGuests()];
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-  e.target.reset();
-  renderGuests();
-  showToast("축하 메시지가 등록되었습니다.");
-});
-renderGuests();
-
-// 7. 간단한 Web Audio API 피아노 아르페지오 BGM
+// 9. 간단한 Web Audio API 피아노 아르페지오 BGM
 let audioCtx = null;
 let bgmTimer = null;
 let isPlaying = false;
