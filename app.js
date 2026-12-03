@@ -1,7 +1,7 @@
 // 예식일 설정 (연, 월(1~12), 일)
 const WEDDING_YEAR = 2027;
-const WEDDING_MONTH = 5;
-const WEDDING_DAY = 15;
+const WEDDING_MONTH = 3;
+const WEDDING_DAY = 20;
 
 // 1. 토스트 알림
 let toastTimer;
@@ -111,8 +111,8 @@ document.querySelectorAll(".gallery-item").forEach((item) => {
 // 6. 방명록 (localStorage 저장)
 const STORAGE_KEY = "wedding_guestbook_v1";
 const defaultMessages = [
-  { name: "지훈", msg: "도현아 서연아 결혼 진심으로 축하해! 행복하게 잘 살아 :)", date: "2026.12.03" },
-  { name: "수빈", msg: "두 분 너무 잘 어울려요. 5월에 꼭 축하하러 갈게요!", date: "2026.12.03" }
+  { name: "지훈", msg: "진근아 윤아야 결혼 진심으로 축하해! 행복하게 잘 살아 :)", date: "2026.12.03" },
+  { name: "수빈", msg: "두 분 너무 잘 어울려요. 3월에 꼭 축하하러 갈게요!", date: "2026.12.03" }
 ];
 
 function loadGuests() {
