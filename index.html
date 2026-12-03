@@ -1,353 +1,318 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>💥 BREAKOUT 💥</title>
-<style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body {
-    background: #0a0a0f;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100vh;
-    overflow: hidden;
-    font-family: 'Inter', sans-serif;
-    user-select: none;
-    -webkit-user-select: none;
-    touch-action: none;
-  }
-  canvas { display: block; cursor: none; }
-  #overlay {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background: rgba(0,0,0,0.7);
-    backdrop-filter: blur(6px);
-    transition: opacity 0.3s;
-  }
-  #overlay.hidden { opacity: 0; pointer-events: none; }
-  #overlay h1 {
-    font-size: clamp(2rem, 8vw, 4rem);
-    font-weight: 900;
-    background: linear-gradient(90deg, #00f5d4, #ff006e, #8338ec);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: pulse 1.5s ease-in-out infinite;
-    margin-bottom: 0.5rem;
-  }
-  #overlay .sub { color: #888; font-size: 1.1rem; margin-bottom: 2rem; }
-  #overlay .score-display { color: #fff; font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem; }
-  #overlay .combo-display { color: #888; margin-bottom: 2rem; }
-  #btn {
-    padding: 14px 48px;
-    border: none;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #3a86ff, #8338ec);
-    color: #fff;
-    font-size: 1.2rem;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 4px 30px rgba(131,56,236,0.5);
-    transition: transform 0.15s;
-  }
-  #btn:hover { transform: scale(1.06); }
-  @keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.7; }
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>김도현 ♥ 이서연 결혼식에 초대합니다</title>
+  <meta name="description" content="2027년 5월 15일 토요일 오후 1시 · 라움 아트센터 마제스틱 볼룸" />
+  <meta property="og:title" content="김도현 ♥ 이서연 결혼식에 초대합니다" />
+  <meta property="og:description" content="2027. 05. 15 (토) 오후 1시 · 라움 아트센터" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Sans+KR:wght@300;400;500;600&family=Noto+Serif+KR:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-<canvas id="c"></canvas>
-<div id="overlay">
-  <h1 id="title">💥 BREAKOUT 💥</h1>
-  <div class="sub" id="sub">벽돌을 부숴라!</div>
-  <div class="score-display hidden" id="scoreDisp"></div>
-  <div class="combo-display hidden" id="comboDisp"></div>
-  <button id="btn">START</button>
-</div>
+  <div class="phone-frame">
+    <!-- 상단 BGM 토글 -->
+    <button id="bgmBtn" class="bgm-btn" type="button" aria-label="배경음악 켜기/끄기">
+      <span class="bgm-icon">♪</span>
+      <span class="bgm-label">BGM OFF</span>
+    </button>
 
-<script>
-const $ = s => document.querySelector(s);
-const canvas = $('#c');
-const ctx = canvas.getContext('2d');
-const overlay = $('#overlay');
-const titleEl = $('#title');
-const subEl = $('#sub');
-const scoreDisp = $('#scoreDisp');
-const comboDisp = $('#comboDisp');
-const btn = $('#btn');
+    <!-- 1. 히어로 커버 -->
+    <header class="hero section fade-in">
+      <p class="eng-sub">THE WEDDING INVITATION</p>
+      <div class="hero-date-top">
+        <span>2027</span>
+        <span class="dot">·</span>
+        <span>05</span>
+        <span class="dot">·</span>
+        <span>15</span>
+      </div>
 
-// ─── Config ──────────────────────────────
-const PADDLE_W = 120, PADDLE_H = 14, BALL_R = 8, BALL_SPEED = 6;
-const BRICK_ROWS = 7, BRICK_COLS = 10, BRICK_H = 28, BRICK_GAP = 4, BRICK_TOP = 60;
-const COLORS = [
-  { bg:'#ff006e', glow:'#ff006e88' },
-  { bg:'#fb5607', glow:'#fb560788' },
-  { bg:'#ffbe0b', glow:'#ffbe0b88' },
-  { bg:'#00f5d4', glow:'#00f5d488' },
-  { bg:'#8338ec', glow:'#8338ec88' },
-  { bg:'#3a86ff', glow:'#3a86ff88' },
-  { bg:'#ff595e', glow:'#ff595e88' },
-];
+      <div class="hero-visual">
+        <div class="arch-frame">
+          <!-- 일러스트 커버 (실제 사진으로 교체 가능) -->
+          <svg class="botanical-svg" viewBox="0 0 320 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="웨딩 일러스트 커버">
+            <defs>
+              <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f3ece2" />
+                <stop offset="100%" stop-color="#e5dacb" />
+              </linearGradient>
+            </defs>
+            <rect width="320" height="400" fill="url(#skyGrad)" />
+            <circle cx="160" cy="140" r="68" fill="#faf6ef" opacity="0.7" />
+            <!-- 보태니컬 라인 아트 -->
+            <path d="M160 350 C160 270, 155 210, 160 120" stroke="#7c8471" stroke-width="1.6" fill="none" />
+            <path d="M160 280 C130 265, 110 245, 96 225 C122 232, 144 250, 160 272" fill="#9aa38e" opacity="0.55" />
+            <path d="M160 250 C192 235, 214 215, 226 195 C200 202, 178 220, 160 242" fill="#9aa38e" opacity="0.55" />
+            <path d="M160 210 C134 195, 118 178, 108 158 C130 166, 148 184, 160 202" fill="#b4bda8" opacity="0.6" />
+            <path d="M160 185 C186 170, 202 154, 212 136 C190 144, 172 162, 160 178" fill="#b4bda8" opacity="0.6" />
+            <circle cx="160" cy="112" r="16" fill="#d8b4a0" opacity="0.85" />
+            <circle cx="147" cy="122" r="11" fill="#e6cab9" opacity="0.85" />
+            <circle cx="173" cy="122" r="11" fill="#e6cab9" opacity="0.85" />
+            <circle cx="160" cy="128" r="9" fill="#f2dfd3" />
+          </svg>
+          <span class="photo-hint">우리의 가장 빛나는 순간</span>
+        </div>
+      </div>
 
-let W, H, paddle, ball, bricks, particles, score, combo, comboTimer, shake, lives, mouseX, running;
+      <h1 class="couple-names">
+        <span>김도현</span>
+        <span class="amp">&amp;</span>
+        <span>이서연</span>
+      </h1>
+      <p class="hero-meta">
+        2027년 5월 15일 토요일 오후 1시<br />
+        라움 아트센터 2F 마제스틱 볼룸
+      </p>
+    </header>
 
-function resize() {
-  W = canvas.width = Math.min(window.innerWidth, 800);
-  H = canvas.height = Math.min(window.innerHeight, 900);
-}
-window.addEventListener('resize', resize);
-resize();
+    <!-- 2. 모시는 글 -->
+    <section class="section greeting fade-in">
+      <div class="section-tag">INVITATION</div>
+      <h2 class="section-title">소중한 분들을 초대합니다</h2>
+      <p class="poem">
+        서로 다른 계절을 걸어온 두 사람이<br />
+        이제 같은 계절을 함께 걸어가려 합니다.<br /><br />
+        늘 곁에서 아껴주신 따뜻한 마음 잊지 않고<br />
+        서로를 존중하며 예쁘게 살겠습니다.<br /><br />
+        바쁘시더라도 귀한 걸음 하시어<br />
+        저희의 새로운 시작을 축복해 주세요.
+      </p>
 
-// ─── Particles ───────────────────────────
-function spawn(x, y, color, n) {
-  for (let i = 0; i < n; i++) {
-    const a = Math.random() * Math.PI * 2;
-    const s = 2 + Math.random() * 6;
-    particles.push({ x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s, life:1, ml: 0.4+Math.random()*0.6, color, size: 2+Math.random()*5, g: 0.15 });
-  }
-}
-function ring(x, y, color) {
-  for (let i = 0; i < 24; i++) {
-    const a = (i/24)*Math.PI*2, s = 3+Math.random()*2;
-    particles.push({ x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s, life:1, ml:0.3, color, size:3, g:0 });
-  }
-}
-function comboBurst(x, y, c) {
-  const cols = ['#ffbe0b','#ff006e','#8338ec','#00f5d4'];
-  const col = cols[c % cols.length];
-  for (let i = 0; i < 30+c*5; i++) {
-    const a = Math.random()*Math.PI*2, s = 4+Math.random()*8;
-    particles.push({ x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s, life:1, ml:0.5+Math.random()*0.5, color:col, size:3+Math.random()*6, g:0.1 });
-  }
-}
+      <div class="divider-line"></div>
 
-// ─── Init ────────────────────────────────
-function init() {
-  resize();
-  const bw = (W - BRICK_GAP*(BRICK_COLS+1)) / BRICK_COLS;
-  bricks = [];
-  for (let r = 0; r < BRICK_ROWS; r++) {
-    const { bg, glow } = COLORS[r % COLORS.length];
-    const hp = r < 2 ? 3 : r < 4 ? 2 : 1;
-    for (let c = 0; c < BRICK_COLS; c++) {
-      bricks.push({ x: BRICK_GAP + c*(bw+BRICK_GAP), y: BRICK_TOP + r*(BRICK_H+BRICK_GAP), w: bw, h: BRICK_H, hp, mhp: hp, color: bg, glow });
-    }
-  }
-  paddle = { x: W/2 - PADDLE_W/2 };
-  ball = { x: W/2, y: H-60, vx: BALL_SPEED*0.7, vy: -BALL_SPEED, trail: [] };
-  particles = [];
-  score = 0; combo = 0; comboTimer = 0; shake = 0; lives = 3; mouseX = W/2;
-}
+      <div class="family-box">
+        <div class="family-row">
+          <span class="parents">김성훈 · 박미영</span>
+          <span class="relation">의 장남</span>
+          <strong class="child">도현</strong>
+        </div>
+        <div class="family-row">
+          <span class="parents">이정우 · 최은주</span>
+          <span class="relation">의 장녀</span>
+          <strong class="child">서연</strong>
+        </div>
+      </div>
 
-// ─── Input ───────────────────────────────
-canvas.addEventListener('mousemove', e => { mouseX = e.clientX - canvas.getBoundingClientRect().left; });
-canvas.addEventListener('touchmove', e => { if(e.touches[0]) mouseX = e.touches[0].clientX - canvas.getBoundingClientRect().left; }, { passive:true });
-canvas.addEventListener('touchstart', e => { if(e.touches[0]) mouseX = e.touches[0].clientX - canvas.getBoundingClientRect().left; }, { passive:true });
+      <button id="contactBtn" class="outline-btn" type="button">
+        혼주에게 연락하기
+      </button>
+    </section>
 
-// ─── Overlay ─────────────────────────────
-function showOverlay(title, sub, sc, cmb, btnText, btnColor) {
-  titleEl.textContent = title;
-  subEl.textContent = sub;
-  if (sc !== null) { scoreDisp.textContent = 'SCORE: ' + sc; scoreDisp.classList.remove('hidden'); } else { scoreDisp.classList.add('hidden'); }
-  if (cmb !== null) { comboDisp.textContent = 'MAX COMBO: ' + cmb + 'x'; comboDisp.classList.remove('hidden'); } else { comboDisp.classList.add('hidden'); }
-  btn.textContent = btnText;
-  btn.style.background = btnColor;
-  overlay.classList.remove('hidden');
-}
+    <!-- 3. 예식 달력 & 디데이 -->
+    <section class="section calendar-section fade-in">
+      <div class="section-tag">THE DAY</div>
+      <h2 class="section-title">2027년 5월 15일</h2>
+      <p class="sub-desc">토요일 오후 1시 00분</p>
 
-function hideOverlay() { overlay.classList.add('hidden'); }
+      <div class="calendar-card">
+        <div class="cal-header">2027. 05</div>
+        <div id="calendarGrid" class="cal-grid"></div>
+      </div>
 
-// ─── Game Loop ───────────────────────────
-const dt = 1/60;
+      <div id="ddayBox" class="dday-box">
+        도현 ♥ 서연의 결혼식까지 <strong id="ddayCount">D-0</strong> 남았습니다.
+      </div>
+    </section>
 
-function loop() {
-  if (!running) return;
+    <!-- 4. 갤러리 -->
+    <section class="section gallery-section fade-in">
+      <div class="section-tag">GALLERY</div>
+      <h2 class="section-title">우리의 기록</h2>
+      <p class="sub-desc">사진을 누르면 크게 볼 수 있습니다</p>
 
-  // Paddle
-  paddle.x += (mouseX - PADDLE_W/2 - paddle.x) * 0.25;
-  paddle.x = Math.max(0, Math.min(W - PADDLE_W, paddle.x));
+      <div class="gallery-grid" id="galleryGrid">
+        <button class="gallery-item g1" type="button" data-caption="봄날의 첫 산책 · 2025.04">
+          <span>01</span>
+          <small>Spring Walk</small>
+        </button>
+        <button class="gallery-item g2" type="button" data-caption="함께한 바다 · 2025.08">
+          <span>02</span>
+          <small>Summer Sea</small>
+        </button>
+        <button class="gallery-item g3" type="button" data-caption="가을의 약속 · 2025.10">
+          <span>03</span>
+          <small>Autumn Promise</small>
+        </button>
+        <button class="gallery-item g4" type="button" data-caption="첫눈 오던 날 · 2026.01">
+          <span>04</span>
+          <small>First Snow</small>
+        </button>
+        <button class="gallery-item g5" type="button" data-caption="스튜디오 촬영 · 2026.11">
+          <span>05</span>
+          <small>Studio</small>
+        </button>
+        <button class="gallery-item g6" type="button" data-caption="우리의 오늘 · 2027.05">
+          <span>06</span>
+          <small>Forever</small>
+        </button>
+      </div>
+    </section>
 
-  // Ball
-  ball.trail.push({ x: ball.x, y: ball.y });
-  if (ball.trail.length > 15) ball.trail.shift();
-  ball.x += ball.vx; ball.y += ball.vy;
+    <!-- 5. 오시는 길 -->
+    <section class="section location-section fade-in">
+      <div class="section-tag">LOCATION</div>
+      <h2 class="section-title">오시는 길</h2>
 
-  // Walls
-  if (ball.x - BALL_R < 0) { ball.x = BALL_R; ball.vx = Math.abs(ball.vx); }
-  if (ball.x + BALL_R > W) { ball.x = W - BALL_R; ball.vx = -Math.abs(ball.vx); }
-  if (ball.y - BALL_R < 0) { ball.y = BALL_R; ball.vy = Math.abs(ball.vy); }
+      <div class="venue-card">
+        <p class="venue-name">라움 아트센터 2F 마제스틱 볼룸</p>
+        <p class="venue-addr" id="venueAddr">서울특별시 강남구 언주로 564</p>
+        <p class="venue-tel">Tel. 02-538-3366</p>
+        <button class="copy-pill" type="button" data-copy="서울특별시 강남구 언주로 564">
+          주소 복사하기
+        </button>
+      </div>
 
-  // Bottom
-  if (ball.y + BALL_R > H) {
-    lives--; combo = 0; shake = 15;
-    spawn(ball.x, H, '#ff006e', 40);
-    if (lives <= 0) { running = false; showOverlay('💀 GAME OVER 💀', '', score, combo, 'RETRY', 'linear-gradient(135deg,#ff595e,#fb5607)'); renderFrame(); return; }
-    ball.x = W/2; ball.y = H-60;
-    ball.vx = BALL_SPEED * (Math.random()>0.5?0.7:-0.7); ball.vy = -BALL_SPEED;
-  }
+      <!-- 약도 일러스트 -->
+      <div class="map-box">
+        <svg viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="예식장 약도">
+          <rect width="360" height="190" fill="#f2ede4" rx="12" />
+          <line x1="0" y1="95" x2="360" y2="95" stroke="#dfd6c7" stroke-width="10" />
+          <line x1="180" y1="0" x2="180" y2="190" stroke="#dfd6c7" stroke-width="10" />
+          <line x1="65" y1="0" x2="65" y2="190" stroke="#e8e1d5" stroke-width="6" />
+          <rect x="38" y="80" width="54" height="28" rx="6" fill="#7c8471" />
+          <text x="65" y="98" text-anchor="middle" font-size="10" fill="#fff">선정릉역</text>
+          <rect x="242" y="138" width="54" height="26" rx="6" fill="#7c8471" />
+          <text x="269" y="155" text-anchor="middle" font-size="10" fill="#fff">언주역</text>
+          <!-- 핀 -->
+          <circle cx="180" cy="70" r="14" fill="#b87b65" opacity="0.2" />
+          <circle cx="180" cy="70" r="7" fill="#b87b65" />
+          <text x="180" y="50" text-anchor="middle" font-size="12" font-weight="600" fill="#3f3a34">라움 아트센터</text>
+        </svg>
+      </div>
 
-  // Paddle hit
-  const py = H - 40;
-  if (ball.vy > 0 && ball.y+BALL_R > py && ball.y+BALL_R < py+PADDLE_H+4 && ball.x > paddle.x-4 && ball.x < paddle.x+PADDLE_W+4) {
-    const hit = (ball.x - paddle.x) / PADDLE_W;
-    const angle = (hit - 0.5) * Math.PI * 0.7;
-    const spd = Math.hypot(ball.vx, ball.vy);
-    ball.vx = Math.sin(angle)*spd; ball.vy = -Math.cos(angle)*spd;
-    ball.y = py - BALL_R;
-    spawn(ball.x, py, '#00f5d4', 10);
-    shake = 3;
-  }
+      <div class="map-links">
+        <a href="https://map.naver.com/p/search/%EB%9D%BC%EC%9B%80%EC%95%84%ED%8A%B8%EC%84%BC%ED%84%B0" target="_blank" rel="noopener">네이버지도</a>
+        <a href="https://map.kakao.com/?q=%EB%9D%BC%EC%9B%80%EC%95%84%ED%8A%B8%EC%84%BC%ED%84%B0" target="_blank" rel="noopener">카카오맵</a>
+        <a href="https://www.tmap.co.kr/" target="_blank" rel="noopener">티맵</a>
+      </div>
 
-  // Bricks
-  comboTimer -= dt;
-  if (comboTimer <= 0) combo = 0;
-  for (let i = bricks.length-1; i >= 0; i--) {
-    const b = bricks[i];
-    if (ball.x+BALL_R > b.x && ball.x-BALL_R < b.x+b.w && ball.y+BALL_R > b.y && ball.y-BALL_R < b.y+b.h) {
-      const ox = Math.min(ball.x+BALL_R-b.x, b.x+b.w-(ball.x-BALL_R));
-      const oy = Math.min(ball.y+BALL_R-b.y, b.y+b.h-(ball.y-BALL_R));
-      if (ox < oy) ball.vx = -ball.vx; else ball.vy = -ball.vy;
-      b.hp--;
-      const cx = b.x+b.w/2, cy = b.y+b.h/2;
-      if (b.hp <= 0) {
-        bricks.splice(i, 1);
-        combo++; comboTimer = 2;
-        score += 10 * combo;
-        spawn(cx, cy, b.color, 25+combo*3);
-        ring(cx, cy, b.glow);
-        shake = Math.min(5+combo, 20);
-        if (combo >= 3) comboBurst(cx, cy, combo);
-        if (bricks.length === 0) {
-          running = false;
-          for (let j = 0; j < 200; j++) spawn(W/2+(Math.random()-0.5)*W, H/2+(Math.random()-0.5)*H, COLORS[j%COLORS.length].bg, 3);
-          setTimeout(() => showOverlay('🎉 CLEAR! 🎉', '', score, combo, 'AGAIN', 'linear-gradient(135deg,#ffbe0b,#ff006e)'), 500);
-          renderFrame(); return;
-        }
-      } else {
-        spawn(cx, cy, b.color, 8); shake = 3;
-      }
-      break;
-    }
-  }
+      <div class="transport-info">
+        <div>
+          <strong>지하철</strong>
+          <p>9호선 · 수인분당선 선정릉역 4번 출구 도보 5분<br />9호선 언주역 6번 출구 도보 7분</p>
+        </div>
+        <div>
+          <strong>버스</strong>
+          <p>경복아파트 사거리 하차 (141, 242, 3412, 6411)</p>
+        </div>
+        <div>
+          <strong>주차 안내</strong>
+          <p>건물 내 지하 주차장 2시간 무료 주차 (발렛파킹 가능)</p>
+        </div>
+      </div>
+    </section>
 
-  // Particles
-  for (let i = particles.length-1; i >= 0; i--) {
-    const p = particles[i];
-    p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= 0.98;
-    p.life -= dt / p.ml;
-    if (p.life <= 0) particles.splice(i, 1);
-  }
-  shake *= 0.85;
+    <!-- 6. 마음 전하실 곳 -->
+    <section class="section account-section fade-in">
+      <div class="section-tag">ACCOUNT</div>
+      <h2 class="section-title">마음 전하실 곳</h2>
+      <p class="sub-desc">참석이 어려우신 분들을 위해 계좌번호를 안내드립니다.</p>
 
-  renderFrame();
-  requestAnimationFrame(loop);
-}
+      <div class="accordion">
+        <button class="acc-trigger" type="button" aria-expanded="false">
+          <span>신랑측 계좌번호</span>
+          <span class="acc-arrow">▾</span>
+        </button>
+        <div class="acc-panel">
+          <div class="acc-row">
+            <div>
+              <div class="acc-owner">신랑 김도현</div>
+              <div class="acc-num">신한 110-123-456789</div>
+            </div>
+            <button class="copy-sm" type="button" data-copy="110-123-456789">복사</button>
+          </div>
+          <div class="acc-row">
+            <div>
+              <div class="acc-owner">아버지 김성훈</div>
+              <div class="acc-num">국민 012-34-5678-901</div>
+            </div>
+            <button class="copy-sm" type="button" data-copy="012-34-5678-901">복사</button>
+          </div>
+        </div>
+      </div>
 
-function renderFrame() {
-  ctx.save();
-  if (shake > 0.5) ctx.translate((Math.random()-0.5)*shake, (Math.random()-0.5)*shake);
+      <div class="accordion">
+        <button class="acc-trigger" type="button" aria-expanded="false">
+          <span>신부측 계좌번호</span>
+          <span class="acc-arrow">▾</span>
+        </button>
+        <div class="acc-panel">
+          <div class="acc-row">
+            <div>
+              <div class="acc-owner">신부 이서연</div>
+              <div class="acc-num">카카오뱅크 3333-01-2345678</div>
+            </div>
+            <button class="copy-sm" type="button" data-copy="3333-01-2345678">복사</button>
+          </div>
+          <div class="acc-row">
+            <div>
+              <div class="acc-owner">어머니 최은주</div>
+              <div class="acc-num">우리 1002-123-456789</div>
+            </div>
+            <button class="copy-sm" type="button" data-copy="1002-123-456789">복사</button>
+          </div>
+        </div>
+      </div>
+    </section>
 
-  // BG
-  ctx.fillStyle = '#0a0a0f'; ctx.fillRect(0, 0, W, H);
+    <!-- 7. 방명록 -->
+    <section class="section guestbook-section fade-in">
+      <div class="section-tag">GUESTBOOK</div>
+      <h2 class="section-title">축하 메시지</h2>
+      <p class="sub-desc">따뜻한 축하의 한마디를 남겨주세요</p>
 
-  // Grid
-  ctx.strokeStyle = '#ffffff08'; ctx.lineWidth = 1;
-  for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
-  for (let y = 0; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+      <form id="guestForm" class="guest-form">
+        <input id="guestName" type="text" placeholder="성함" maxlength="20" required />
+        <textarea id="guestMsg" rows="3" placeholder="축하 메시지를 남겨주세요" maxlength="200" required></textarea>
+        <button class="primary-btn" type="submit">축하 메시지 남기기</button>
+      </form>
 
-  // Bricks
-  for (const b of bricks) {
-    ctx.globalAlpha = 0.4 + (b.hp/b.mhp)*0.6;
-    ctx.shadowColor = b.glow; ctx.shadowBlur = 12;
-    ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 4);
-    ctx.fillStyle = b.color; ctx.fill();
-    const g = ctx.createLinearGradient(b.x, b.y, b.x, b.y+b.h);
-    g.addColorStop(0, 'rgba(255,255,255,0.25)'); g.addColorStop(1, 'rgba(0,0,0,0.15)');
-    ctx.fillStyle = g; ctx.fill();
-    if (b.hp < b.mhp) {
-      ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 2;
-      ctx.beginPath();
-      const cx = b.x+b.w*0.4, cy = b.y+b.h*0.5;
-      ctx.moveTo(cx, b.y); ctx.lineTo(cx+5, cy); ctx.lineTo(cx-3, b.y+b.h); ctx.stroke();
-    }
-    ctx.shadowBlur = 0; ctx.globalAlpha = 1;
-  }
+      <ul id="guestList" class="guest-list"></ul>
+    </section>
 
-  // Ball trail
-  for (let i = 0; i < ball.trail.length; i++) {
-    const t = ball.trail[i], a = (i/ball.trail.length)*0.4, s = (i/ball.trail.length)*BALL_R;
-    ctx.beginPath(); ctx.arc(t.x, t.y, s, 0, Math.PI*2);
-    ctx.fillStyle = `rgba(0,245,212,${a})`; ctx.fill();
-  }
+    <!-- 푸터 -->
+    <footer class="footer">
+      <button id="shareBtn" class="share-btn" type="button">청첩장 링크 복사하기</button>
+      <p class="copyright">DOHYUN &amp; SEOYEON · 2027.05.15</p>
+    </footer>
+  </div>
 
-  // Ball
-  ctx.shadowColor = '#00f5d4'; ctx.shadowBlur = 20;
-  ctx.beginPath(); ctx.arc(ball.x, ball.y, BALL_R, 0, Math.PI*2);
-  const bg = ctx.createRadialGradient(ball.x-2, ball.y-2, 0, ball.x, ball.y, BALL_R);
-  bg.addColorStop(0, '#fff'); bg.addColorStop(0.5, '#00f5d4'); bg.addColorStop(1, '#3a86ff');
-  ctx.fillStyle = bg; ctx.fill(); ctx.shadowBlur = 0;
+  <!-- 혼주 연락처 모달 -->
+  <div id="contactModal" class="modal" hidden>
+    <div class="modal-card">
+      <h3>연락하기</h3>
+      <div class="contact-group">
+        <p class="contact-title">신랑측</p>
+        <div class="contact-row"><span>신랑 김도현</span><a href="tel:010-0000-0001">전화</a></div>
+        <div class="contact-row"><span>아버지 김성훈</span><a href="tel:010-0000-0002">전화</a></div>
+        <div class="contact-row"><span>어머니 박미영</span><a href="tel:010-0000-0003">전화</a></div>
+      </div>
+      <div class="contact-group">
+        <p class="contact-title">신부측</p>
+        <div class="contact-row"><span>신부 이서연</span><a href="tel:010-0000-0004">전화</a></div>
+        <div class="contact-row"><span>아버지 이정우</span><a href="tel:010-0000-0005">전화</a></div>
+        <div class="contact-row"><span>어머니 최은주</span><a href="tel:010-0000-0006">전화</a></div>
+      </div>
+      <button class="modal-close" type="button" data-close="contactModal">닫기</button>
+    </div>
+  </div>
 
-  // Paddle
-  const paddleY = H - 40;
-  ctx.shadowColor = '#3a86ff'; ctx.shadowBlur = 15;
-  const pg = ctx.createLinearGradient(paddle.x, paddleY, paddle.x+PADDLE_W, paddleY);
-  pg.addColorStop(0, '#3a86ff'); pg.addColorStop(0.5, '#00f5d4'); pg.addColorStop(1, '#8338ec');
-  ctx.beginPath(); ctx.roundRect(paddle.x, paddleY, PADDLE_W, PADDLE_H, 7);
-  ctx.fillStyle = pg; ctx.fill(); ctx.shadowBlur = 0;
+  <!-- 갤러리 라이트박스 모달 -->
+  <div id="lightboxModal" class="modal" hidden>
+    <div class="modal-card lightbox-card">
+      <div id="lightboxPreview" class="lightbox-preview"></div>
+      <p id="lightboxCaption" class="lightbox-caption"></p>
+      <button class="modal-close" type="button" data-close="lightboxModal">닫기</button>
+    </div>
+  </div>
 
-  // Particles
-  for (const p of particles) {
-    ctx.globalAlpha = p.life;
-    ctx.shadowColor = p.color; ctx.shadowBlur = 8;
-    ctx.fillStyle = p.color;
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.size*p.life, 0, Math.PI*2); ctx.fill();
-  }
-  ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+  <!-- 토스트 알림 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  // HUD
-  ctx.font = 'bold 18px Inter, sans-serif'; ctx.fillStyle = '#fff';
-  ctx.textAlign = 'left'; ctx.fillText('SCORE: ' + score, 12, 30);
-  ctx.textAlign = 'right';
-  let hearts = ''; for (let i = 0; i < lives; i++) hearts += '❤️';
-  ctx.fillText(hearts, W-12, 30);
-  if (combo >= 2) {
-    ctx.textAlign = 'center';
-    ctx.font = `bold ${20+combo*2}px Inter, sans-serif`;
-    ctx.fillStyle = COLORS[combo % COLORS.length].bg;
-    ctx.shadowColor = COLORS[combo % COLORS.length].glow; ctx.shadowBlur = 20;
-    ctx.fillText(combo + 'x COMBO!', W/2, 48);
-    ctx.shadowBlur = 0;
-  }
-
-  ctx.restore();
-
-  // Keep rendering particles even after game ends
-  if (!running && particles.length > 0) {
-    for (let i = particles.length-1; i >= 0; i--) {
-      const p = particles[i];
-      p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= 0.98;
-      p.life -= dt / p.ml;
-      if (p.life <= 0) particles.splice(i, 1);
-    }
-    requestAnimationFrame(renderFrame);
-  }
-}
-
-// ─── Start ───────────────────────────────
-btn.addEventListener('click', () => {
-  hideOverlay();
-  init();
-  running = true;
-  requestAnimationFrame(loop);
-});
-</script>
+  <script src="app.js"></script>
 </body>
 </html>
